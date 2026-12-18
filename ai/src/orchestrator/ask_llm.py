@@ -207,10 +207,14 @@ class PedagogicalOrchestratorLLM:
 
         # En mode devoirs, on vérifie la réponse complète avant affichage (anti-fuite).
         stream_cb = None if is_homework_flow else on_token
+        is_who_or_fact = not official_hits and bool(
+            re.search(r"\b(c'est qui|cest qui|qui est|tu connais)\b", message.lower())
+        )
         llm_response = self.llm_client.generate(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             history=history,
+            temperature=0.0 if is_who_or_fact else 0.2,
             max_tokens=240,
             on_token=stream_cb,
         )
@@ -551,6 +555,17 @@ class PedagogicalOrchestratorLLM:
             ]
             sections.append("[SOURCES_OFFICIELLES]\n" + "\n".join(sources_lines))
         else:
+            is_who_question = bool(
+                re.search(r"\b(c'est qui|cest qui|qui est|tu connais)\b", message.lower())
+            )
+            if is_who_question:
+                sections.append(
+                    "[AVERTISSEMENT_ANTI_HALLUCINATION]\n"
+                    "Tu n'as PAS accès à Internet. Si la personne ou le personnage demandé n'est pas une figure historique, "
+                    "scientifique ou littéraire célèbre et certaine du programme (comme Molière, Marie Curie, Pasteur, etc.), "
+                    "tu DOIS répondre que tu ne connais pas cette personne et que tu préfères ne pas inventer, "
+                    "puis recentrer gentiment sur sa journée ou ses leçons."
+                )
             sections.append(
                 "[SOURCES_OFFICIELLES]\nAUCUNE — La question relève de la curiosité ou d'une conversation amicale. "
                 "Vulgarise simplement à l'âge de l'enfant et précise si c'est une notion vue plus tard."
