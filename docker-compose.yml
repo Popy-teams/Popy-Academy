@@ -38,6 +38,13 @@ services:
       BILLING_MODE: demo
       MFA_REQUIRED_ROLES: TEACHER,ADMIN
       RUN_SEED: "true"
+      POPY_AI_SCRIPT: /app/ai/src/orchestrator/ask_llm.py
+      POPY_LLM_PROVIDER: ollama
+      POPY_LLM_MODEL: qwen2.5:14b
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    volumes:
+      - ./ai:/app/ai
+      - ./backend/src:/app/src
     depends_on:
       postgres:
         condition: service_healthy

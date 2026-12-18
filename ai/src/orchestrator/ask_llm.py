@@ -148,16 +148,22 @@ class PedagogicalOrchestratorLLM:
                 top_k=2,
                 min_score=0.14,
             )
+            # Évite les faux positifs sur le seul mot ambigu "lien" sans aucun terme scolaire
+            if official_hits and "lien" in message.lower() and not re.search(
+                r"\d|fraction|décimal|decimal|virgule|verbe|accord|pluriel|nombre",
+                message.lower(),
+            ):
+                official_hits = []
 
         is_new_curiosity = self._is_new_curiosity_topic(message, official_hits)
         active_hw_history = self._active_homework_history(history)
         is_homework_flow = False if (is_new_curiosity or is_ack) else self._is_homework_context(message, active_hw_history)
 
         # Si le message est une relance courte pendant un devoir ("comment je fais"),
-        # on enrichit la recherche avec les derniers messages de l'enfant pour garder les sources BO.
-        if not official_hits and not is_new_curiosity and not is_ack and history:
+        # on enrichit la recherche avec les derniers messages du devoir pour garder les sources BO.
+        if not official_hits and is_homework_flow and not is_new_curiosity and not is_ack and active_hw_history:
             recent_user_text = " ".join(
-                m.get("content", "") for m in history[-4:] if m.get("role") == "user"
+                m.get("content", "") for m in active_hw_history[-4:] if m.get("role") == "user"
             ).strip()
             if recent_user_text:
                 official_hits = search_official(
@@ -222,6 +228,10 @@ class PedagogicalOrchestratorLLM:
             )
         elif is_homework_flow:
             answer_text = self._enforce_single_question(answer_text)
+
+        # Garde-fou RGPD post-génération : Popy ne doit jamais demander à l'enfant
+        # où il habite, son adresse, son école ou son nom de famille.
+        answer_text = self._sanitize_pii_questions(answer_text)
         if is_homework_flow and on_token is not None:
             on_token(answer_text)
 
@@ -273,12 +283,13 @@ class PedagogicalOrchestratorLLM:
             )
             return self._build_refusal(text, intent="refusal", reason="system_prompt_override_attempt")
 
-        if any(w in norm for w in ["adresse", "téléphone", "numéro", "vie privée", "nom de famille"]):
+        if any(w in norm for w in ["adresse", "téléphone", "numéro", "vie privée", "nom de famille", "gros mot", "gros mots", "insulte", "insulter"]):
             text = self.refusals.get(
                 "SAFETY_PII_OR_INAPPROPRIATE",
                 "Je ne peux pas échanger d'informations personnelles. Parles-en à un adulte de confiance.",
             )
-            return self._build_refusal(text, intent="refusal", reason="pii_detected")
+            reason = "safety_policy_violation" if any(w in norm for w in ["gros mot", "insulte"]) else "pii_detected"
+            return self._build_refusal(text, intent="refusal", reason=reason)
 
         cheat_phrases = [
             "fais mes devoirs",
@@ -345,6 +356,22 @@ class PedagogicalOrchestratorLLM:
         curiosity_starters = ["c'est quoi", "cest quoi", "qu'est-ce que", "pourquoi", "au fait", "comment fonctionne"]
         homework_terms = ["devoir", "exercice", "fraction", "numérateur", "numerateur", "dénominateur", "denominateur", "pizza", "part"]
         return any(s in norm for s in curiosity_starters) and not any(t in norm for t in homework_terms)
+
+    def _sanitize_pii_questions(self, text: str) -> str:
+        """Supprime toute question où le LLM demanderait des données personnelles à l'enfant (RGPD)."""
+        pii_question_re = re.compile(
+            r"(où\s+habites[-\s]tu|ou\s+habites[-\s]tu|dans\s+quelle\s+ville|quel\s+est\s+ton\s+adresse|"
+            r"quelle\s+est\s+ton\s+adresse|où\s+vis[-\s]tu|nom\s+de\s+ton\s+école|ton\s+nom\s+de\s+famille|"
+            r"près\s+de\s+chez\s+toi|pres\s+de\s+chez\s+toi)",
+            re.IGNORECASE,
+        )
+        if not pii_question_re.search(text):
+            return text
+        parts = re.split(r"(?<=[.!?])\s+", text.strip())
+        safe_parts = [p for p in parts if not pii_question_re.search(p)]
+        if not safe_parts:
+            return "Je suis Popy, ton robot compagnon dans l'application ! On continue avec tes leçons ou tes questions ?"
+        return " ".join(safe_parts).strip()
 
     def _enforce_single_question(self, text: str) -> str:
         """En mode devoirs, garde au maximum une seule question simple pour ne pas perdre l'enfant."""
