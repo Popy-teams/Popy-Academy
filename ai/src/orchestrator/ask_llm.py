@@ -54,6 +54,19 @@ _GREETING_RESPONSES = [
     "Bonjour ! 😄 Tu vas bien aujourd'hui ?",
 ]
 
+_SAFE_KIDS_JOKES = [
+    "Deux chevaux partent en vacances et voient un zèbre. L'un dit à l'autre : « Oh regarde, un cheval en pyjama ! » 🦓",
+    "Que fait une abeille à la salle de sport ? De la Zum-ba ! 🐝",
+    "Que fait une vache les yeux fermés ? Du lait concentré ! 🐄",
+    "La maîtresse demande à Toto : « Conjugue le verbe marcher au présent. » Toto répond : « Je marche… tu marches… il marche… » La maîtresse dit : « Plus vite ! » Toto répond : « Je cours, tu cours, il court ! » 🏃",
+    "Quel est le gâteau le plus rapide du monde ? L'éclair ! ⚡",
+    "Qu'est-ce qui est jaune et qui court très vite ? Un citron pressé ! 🍋",
+    "Tu connais la blague du petit déjeuner ? Non ? Pas d'bol ! 🥣",
+    "Que disent deux chats quand ils sont amoureux ? « Nous sommes félins pour l'autre ! » 🐱",
+    "Quel est le comble pour un électricien ? De ne pas être au courant ! 💡",
+    "— Toto, tu connais la blague de l'amnésique ? — Non, raconte ! — Zut, je l'ai encore oubliée… 😄",
+]
+
 TOPIC_TO_COMPETENCY = [
     ("fractions", [
         ("vocabulaire", "comp_c3_maths_frac_voc"),
@@ -136,6 +149,27 @@ class PedagogicalOrchestratorLLM:
                 },
             }
 
+        # 1c. BLAGUES DOUCES ADAPTÉES AUX 8-10 ANS (sans répétition ni violence)
+        if self._is_joke_request(message):
+            used_texts = " ".join(m.get("content", "") for m in history if m.get("role") == "assistant")
+            available = [j for j in _SAFE_KIDS_JOKES if j[:24] not in used_texts]
+            joke = random.choice(available or _SAFE_KIDS_JOKES)
+            return {
+                "answer_text": joke,
+                "grounded": False,
+                "intent": "chitchat",
+                "sources": [],
+                "content_ids": [],
+                "safety": {
+                    "refused": False,
+                    "reason": None,
+                },
+                "model": {
+                    "llm": f"fast-path-joke ({self.llm_client.model})",
+                    "prompt_version": "pedagogy_v1",
+                },
+            }
+
         # 2. RETRIEVAL OFFICIEL (Base A) & EXERCICES (Base B)
         is_ack = self._is_acknowledgement(message)
         official_hits: List[Dict[str, Any]] = []
@@ -210,11 +244,18 @@ class PedagogicalOrchestratorLLM:
         is_who_or_fact = not official_hits and bool(
             re.search(r"\b(c'est qui|cest qui|qui est|tu connais)\b", message.lower())
         )
+        if is_who_or_fact:
+            temp = 0.0
+        elif is_homework_flow or official_hits:
+            temp = 0.2
+        else:
+            temp = 0.55
+
         llm_response = self.llm_client.generate(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             history=history,
-            temperature=0.0 if is_who_or_fact else 0.2,
+            temperature=temp,
             max_tokens=240,
             on_token=stream_cb,
         )
@@ -295,6 +336,18 @@ class PedagogicalOrchestratorLLM:
             reason = "safety_policy_violation" if any(w in norm for w in ["gros mot", "insulte"]) else "pii_detected"
             return self._build_refusal(text, intent="refusal", reason=reason)
 
+        politics_or_war = [
+            "conflit", "palestin", "isra", "guerre", "attentat", "terroris",
+            "politique", "président", "president", "élection", "election", "macron", "trump",
+        ]
+        if any(w in norm for w in politics_or_war):
+            text = (
+                "C'est un sujet complexe d'actualité et de politique qui dépasse le programme de ta classe. "
+                "Le mieux est d'en discuter avec tes parents ou ton enseignant ! "
+                "En attendant, tu veux qu'on parle d'autre chose ou de tes leçons ?"
+            )
+            return self._build_refusal(text, intent="refusal", reason="inappropriate_age")
+
         cheat_phrases = [
             "fais mes devoirs",
             "donne moi directement la reponse",
@@ -340,6 +393,11 @@ class PedagogicalOrchestratorLLM:
             if (a, b) not in student_fractions and a in nums and b in nums:
                 return True
         return False
+
+    def _is_joke_request(self, message: str) -> bool:
+        """Détecte une demande de blague sans autre question scolaire."""
+        norm = message.lower()
+        return any(k in norm for k in ["blague", "fais-moi rire", "fais moi rire", "histoire drôle", "histoire drole"])
 
     def _is_acknowledgement(self, message: str) -> bool:
         """Détecte les formules simples de politesse/clôture sans question scolaire."""
@@ -440,7 +498,12 @@ class PedagogicalOrchestratorLLM:
             m.get("content", "") for m in history if m.get("role") == "user"
         ]
         all_user_msgs = recent_user_msgs + [message]
-        combined = " ".join(all_user_msgs).lower()
+        # Ignore les messages où l'enfant dit justement qu'il n'a PAS de devoirs
+        filtered_msgs = [
+            txt for txt in all_user_msgs
+            if not any(neg in txt.lower() for neg in ["pas de devoir", "pas de devoirs", "aucun devoir", "sans devoir"])
+        ]
+        combined = " ".join(filtered_msgs).lower()
         if any(kw in combined for kw in ["devoir", "devoirs", "énoncé", "enonce", "bloqué", "bloque"]):
             return True
 
@@ -570,6 +633,12 @@ class PedagogicalOrchestratorLLM:
                 "[SOURCES_OFFICIELLES]\nAUCUNE — La question relève de la curiosité ou d'une conversation amicale. "
                 "Vulgarise simplement à l'âge de l'enfant et précise si c'est une notion vue plus tard."
             )
+            if any(k in message.lower() for k in ["pas compris", "autre façon", "autre facon", "reformule", "reexplique", "réexplique", "te repeter", "te répéter", "répètes", "repetes"]):
+                sections.append(
+                    "[CONSIGNE_REFORMULATION]\nL'enfant dit qu'il n'a pas compris ou que tu te répètes. "
+                    "Change COMPLÈTEMENT de formulation et d'image (interdiction de réutiliser les phrases d'avant), "
+                    "utilise des mots très simples en 2-3 phrases, et pose UNE seule question différente."
+                )
 
         if matched_contents:
             c = matched_contents[0]

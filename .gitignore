@@ -46,3 +46,6 @@ __pycache__/
 
 # Lockfile npm (le projet utilise pnpm)
 package-lock.json
+
+# Gros PDF local (BD source)
+*Popy*Voyage*.pdf
