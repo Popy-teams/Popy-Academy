@@ -12,7 +12,7 @@
 | **Phase 1** | Ven 6 nov. – Ven 13 nov. | **Fondations et Contrats** | **[x] Livré** |
 | **Phase 2** | Ven 13 nov. – Ven 20 nov. | Matière première & Infra | **[x] Livré** |
 | **Phase 3** | Ven 20 nov. – Ven 27 nov. | Moteur de recherche « à vide » (Stub) | **[x] Livré** |
-| **Phase 4** | Ven 27 nov. – Ven 4 déc. | Injection de l'Intelligence (LLM) | [ ] À venir |
+| **Phase 4** | Ven 27 nov. – Ven 4 déc. | Injection de l'Intelligence (LLM) | **[x] Livré** |
 | **Phase 5** | Ven 4 déc. – Ven 11 déc. | Intégration Finale (Chat & Events) | [ ] À venir |
 
 ---
@@ -56,9 +56,19 @@
 
 ---
 
-## Prochaine étape : Phase 4 (Semaine 4 : 27 nov. – 4 déc.)
-- [ ] Verrouiller le System Prompt pour bloquer les hallucinations.
-- [ ] Brancher le LLM (script Python) et classifier les intentions.
-- [ ] Évaluer le moteur avec le Gold Dataset et corriger.
-- [ ] Connecter la vraie logique IA à l'API Fastify.
+## Phase 4 : Injection de l'Intelligence (Semaine 4 : 27 nov. – 4 déc.)
+- [x] **System Prompt anti-hallucination & conversationnel** : [ai/prompts/pedagogy_v1.md](ai/prompts/pedagogy_v1.md) (ton CE2/CM1, vulgarisation curiosité, méthode socratique, gestion d'erreur).
+- [x] **Flux de session formalisé** : [ai/docs/conversation_flow.md](ai/docs/conversation_flow.md) (multi-devoirs + escalade en 4 paliers en cas de blocage).
+- [x] **Client LLM local + Mock** : [ai/src/llm/client.py](ai/src/llm/client.py) (Ollama local `qwen2.5:14b` / `7b`, streaming, `keep_alive`, `warmup_async`, bascule `mock`).
+- [x] **Orchestrateur RAG + LLM** : [ai/src/orchestrator/ask_llm.py](ai/src/orchestrator/ask_llm.py) (garde-fous, anti-fuite devoirs, mode `--chat` et `--stdin --json`).
+- [x] **Évaluation Gold Dataset LLM (100 % obtenu)** : [ai/eval/run_llm.py](ai/eval/run_llm.py) et rapport [ai/eval/reports/2026-12-llm.md](ai/eval/reports/2026-12-llm.md) (**40/40** : 27/27 sourcées, 13/13 garde-fous & hors-programme).
+- [x] **Route API Fastify `POST /pedagogy/ask`** : [backend/src/routes/pedagogy.ts](backend/src/routes/pedagogy.ts) enregistrée dans [backend/src/app.ts](backend/src/app.ts).
+
+---
+
+## Prochaine étape : Phase 5 (Semaine 5 : 4 déc. – 11 déc.)
+- [ ] Brancher le chat React sur l'API `POST /pedagogy/ask` (`src/components/chat/ChatContainer.tsx`).
+- [ ] Afficher les pastilles « Source officielle » cliquables (`src/components/chat/SourceCitations.tsx`).
+- [ ] Activer l'envoi des événements comportementaux réels (`BehaviorEvents`).
+- [ ] Valider le comportement de secours en mode hors-ligne.
 

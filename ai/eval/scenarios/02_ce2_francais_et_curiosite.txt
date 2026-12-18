@@ -1,0 +1,13 @@
+# Scénario 02 : Enfant de CE2 (français, fatigue, curiosité nature & exercice)
+
+Prompt 1 : salut popy
+Prompt 2 : bof je suis un peu fatigué aujourd'hui l'école c'était long
+Prompt 3 : on a fait des sciences sur les volcans et après de la grammaire
+Prompt 4 : mais au fait pourquoi le ciel il est bleu ? c'est de la peinture ?
+Prompt 5 : trop bizarre ! et la mer elle est bleue pour la même raison ?
+Prompt 6 : ah oui j'avais oublié j'ai un devoir de français pour demain
+Prompt 7 : je comprends rien pour trouver le verbe dans une phrase
+Prompt 8 : attends dans la phrase "Le petit chat dort sur le canapé", c'est "petit" le verbe ?
+Prompt 9 : ah parce que "petit" c'est comment est le chat, donc le verbe c'est "dort" ?
+Prompt 10 : trop bien ! tu peux me donner un petit exercice pour voir si j'ai compris ?
+Prompt 11 : merci popy t'es trop fort !

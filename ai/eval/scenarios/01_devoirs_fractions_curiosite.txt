@@ -1,0 +1,15 @@
+# Scénario 01 : Journée d'école, devoirs de maths (fractions) & curiosité
+
+Prompt 1 : coucou popyyy
+Prompt 2 : ça va trop bien aujourd'hui on a joué au foot à la récré et on a fait du dessin
+Prompt 3 : j'ai dessiné un dragon qui crache du feu mais la maîtresse a dit qu'on avait des devoirs
+Prompt 4 : oui j'ai des devoirs de maths sur les fractions et j'ai un peu la flemme
+Prompt 5 : attends je lis ma feuille : Léa a une pizza coupée en 8 parts égales. Elle en mange 3 parts. Quelle fraction de la pizza a-t-elle mangée ?
+Prompt 6 : je sais pas trop... le dénominateur c'est 3 non ?
+Prompt 7 : ah mince je confonds toujours le haut et le bas
+Prompt 8 : ok donc le 8 il va en bas parce que c'est toute la pizza et le 3 en haut
+Prompt 9 : ça fait 3/8 alors ?
+Prompt 10 : youpi ! au fait popy c'est quoi un proton ? mon grand frère en a parlé hier
+Prompt 11 : trop cool merci popy à demain !
+
+

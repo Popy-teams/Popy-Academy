@@ -25,6 +25,7 @@ import { privacyRoutes } from "./routes/privacy.js"
 import { realtimeRoutes } from "./routes/realtime.js"
 import { subscriptionRoutes } from "./routes/subscriptions.js"
 import { billingRoutes } from "./routes/billing.js"
+import { pedagogyRoutes } from "./routes/pedagogy.js"
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -132,6 +133,7 @@ export async function buildApp(env: Env) {
   await app.register(subscriptionRoutes, { prefix: "/subscriptions" })
   await app.register(billingRoutes, { prefix: "/subscriptions/billing" })
   await app.register(realtimeRoutes, { prefix: "/realtime" })
+  await app.register(pedagogyRoutes, { prefix: "/pedagogy" })
 
   return app
 }

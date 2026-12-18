@@ -1,0 +1,350 @@
+{
+  "project": "POPY Academy - Moteur IA & Données",
+  "version": "1.0",
+  "description": "Suivi des tâches et jalons du projet (Phases 1 à 5) pour import outil Kanban",
+  "columns": [
+    "To Do",
+    "In Progress",
+    "Done"
+  ],
+  "tasks": [
+    {
+      "id": "TASK-P1-01",
+      "phase": "Phase 1 : Fondations et Contrats",
+      "title": "Créer l'arborescence du dossier ai/",
+      "description": "Mettre en place la structure de répertoires selon le plan (§8) avec README.md et pyproject.toml.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-06",
+      "due_date": "2026-11-13",
+      "completed_at": "2026-11-12",
+      "priority": "High",
+      "deliverables": [
+        "ai/README.md",
+        "ai/pyproject.toml"
+      ]
+    },
+    {
+      "id": "TASK-P1-02",
+      "phase": "Phase 1 : Fondations et Contrats",
+      "title": "Figer les schémas JSON (Contrats de données)",
+      "description": "Définir et valider les schémas officiels (official_chunk, popy_content, child_learning_context, pedagogy_query, grounded_answer et behavior_event v1.2).",
+      "assignee": "Sonia & Pierre-Alexis",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-06",
+      "due_date": "2026-11-13",
+      "completed_at": "2026-11-12",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/schemas/behavior_event.json",
+        "ai/schemas/official_chunk.json",
+        "ai/schemas/popy_content.json",
+        "ai/schemas/child_learning_context.json",
+        "ai/schemas/pedagogy_query.json",
+        "ai/schemas/grounded_answer.json"
+      ]
+    },
+    {
+      "id": "TASK-P1-03",
+      "phase": "Phase 1 : Fondations et Contrats",
+      "title": "Rédiger les gabarits de refus standards anti-hallucination",
+      "description": "Écrire les modèles de refus pédagogiques pour les notions hors programme, l'absence de source, la triche devoirs et les tentatives de dévoyage.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-06",
+      "due_date": "2026-11-13",
+      "completed_at": "2026-11-12",
+      "priority": "High",
+      "deliverables": [
+        "ai/prompts/refuse_fr.txt",
+        "ai/docs/intents.md"
+      ]
+    },
+    {
+      "id": "TASK-P1-04",
+      "phase": "Phase 1 : Fondations et Contrats",
+      "title": "Construire le Gold Dataset de référence (40 questions)",
+      "description": "Créer le jeu de test d'or (programme CM1 fractions, CE2 français, aide aux devoirs et questions pièges pour tester la sécurité).",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-06",
+      "due_date": "2026-11-13",
+      "completed_at": "2026-11-12",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/eval/gold_v0.jsonl"
+      ]
+    },
+    {
+      "id": "TASK-P2-01",
+      "phase": "Phase 2 : Matière Première et Infra",
+      "title": "Cadrer les sources officielles et procédure de veille",
+      "description": "Documenter les textes ministériels (BO avril 2025 avec pastille NOUVEAU, BO 2020), la licence Etalab et la procédure de détection des mises à jour.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-13",
+      "due_date": "2026-11-20",
+      "completed_at": "2026-11-13",
+      "priority": "High",
+      "deliverables": [
+        "ai/docs/sources_v1.md"
+      ]
+    },
+    {
+      "id": "TASK-P2-02",
+      "phase": "Phase 2 : Matière Première et Infra",
+      "title": "Créer l'ETL d'extraction et générer les chunks officiels",
+      "description": "Développer le script de découpage et produire le dataset de 20 chunks officiels (Maths CM1 Fractions + Français/Maths CE2).",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-13",
+      "due_date": "2026-11-20",
+      "completed_at": "2026-11-13",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/etl/official_to_chunks.py",
+        "ai/datasets/ds-rag-official/chunks_v0.jsonl",
+        "ai/datasets/ds-rag-official/CARD.md"
+      ]
+    },
+    {
+      "id": "TASK-P2-03",
+      "phase": "Phase 2 : Matière Première et Infra",
+      "title": "Développer le moteur de recherche textuelle locale et tests",
+      "description": "Créer le module de retrieval textuel avec stemmer français, filtres de niveau/discipline et 10 tests unitaires validés.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-13",
+      "due_date": "2026-11-20",
+      "completed_at": "2026-11-13",
+      "priority": "High",
+      "deliverables": [
+        "ai/src/retrieve/search_official.py",
+        "ai/tests/test_retrieve_official.py"
+      ]
+    },
+    {
+      "id": "TASK-P2-04",
+      "phase": "Phase 2 : Matière Première et Infra",
+      "title": "Définir les modèles Prisma et la migration SQL tsvector",
+      "description": "Ajouter les modèles OfficialChunk et BehaviorEvent dans Prisma, créer la migration SQL avec l'indexation GIN et le script d'insertion SQL.",
+      "assignee": "Sonia (relais Pierre-Alexis)",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-13",
+      "due_date": "2026-11-20",
+      "completed_at": "2026-11-13",
+      "priority": "Critical",
+      "deliverables": [
+        "backend/prisma/schema.prisma",
+        "backend/prisma/migrations/20261113123000_ai_official_chunks_and_behavior_events/migration.sql",
+        "backend/prisma/seed_official_chunks.sql",
+        "ai/etl/generate_sql_seed.py"
+      ]
+    },
+    {
+      "id": "TASK-P3-01",
+      "phase": "Phase 3 : Moteur de Recherche 'À Vide'",
+      "title": "Rédiger la banque d'exercices POPY ancrés (15 activités)",
+      "description": "Créer 15 exercices réels CM1 et CE2 avec énoncés, indices progressifs, solutions et variantes d'accessibilité (visuel, consigne courte).",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-20",
+      "due_date": "2026-11-27",
+      "completed_at": "2026-11-13",
+      "priority": "High",
+      "deliverables": [
+        "ai/datasets/ds-popy-contents/contents_v0.jsonl",
+        "ai/datasets/ds-popy-contents/CARD.md"
+      ]
+    },
+    {
+      "id": "TASK-P3-02",
+      "phase": "Phase 3 : Moteur de Recherche 'À Vide'",
+      "title": "Créer le sélecteur d'activités adaptatif",
+      "description": "Développer le service Python sélectionnant l'exercice optimal par compétence et appliquant les adaptations selon le profil de l'élève.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-20",
+      "due_date": "2026-11-27",
+      "completed_at": "2026-11-13",
+      "priority": "High",
+      "deliverables": [
+        "ai/src/retrieve/retrieve_contents.py"
+      ]
+    },
+    {
+      "id": "TASK-P3-03",
+      "phase": "Phase 3 : Moteur de Recherche 'À Vide'",
+      "title": "Construire l'orchestrateur RAG bouchon (ask_stub)",
+      "description": "Implémenter la logique complète de décision (contrôle sécurité, recherche officielle, liaison exercices, assemblage GroundedAnswer et refus).",
+      "assignee": "Sonia (relais Pierre-Alexis)",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-20",
+      "due_date": "2026-11-27",
+      "completed_at": "2026-11-13",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/src/orchestrator/ask_stub.py"
+      ]
+    },
+    {
+      "id": "TASK-P3-04",
+      "phase": "Phase 3 : Moteur de Recherche 'À Vide'",
+      "title": "Évaluer le moteur bouchon sur le Gold Dataset (100% obtenu)",
+      "description": "Automatiser le rejeu des 40 questions du Gold Dataset et générer le rapport prouvant 100% de conformité et zéro hallucination.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-20",
+      "due_date": "2026-11-27",
+      "completed_at": "2026-11-13",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/eval/run_stub.py",
+        "ai/eval/reports/2026-11-stub.md"
+      ]
+    },
+    {
+      "id": "TASK-P4-01",
+      "phase": "Phase 4 : Injection de l'Intelligence",
+      "title": "Verrouiller le System Prompt anti-hallucination",
+      "description": "Rédiger et figer le prompt système officiel (pedagogy_v1.md) définissant le ton de Popy et interdisant formellement l'invention de cours hors sources.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-04",
+      "completed_at": "2026-12-18",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/prompts/pedagogy_v1.md",
+        "ai/docs/conversation_flow.md"
+      ]
+    },
+    {
+      "id": "TASK-P4-02",
+      "phase": "Phase 4 : Injection de l'Intelligence",
+      "title": "Créer l'interface client LLM (Mock + API Mistral/Gemini)",
+      "description": "Développer le connecteur d'inférence LLM avec bascule transparente entre mode simulation hors-ligne (tests) et vraie API cloud.",
+      "assignee": "Sonia & Pierre-Alexis",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-04",
+      "completed_at": "2026-12-18",
+      "priority": "High",
+      "deliverables": [
+        "ai/src/llm/client.py"
+      ]
+    },
+    {
+      "id": "TASK-P4-03",
+      "phase": "Phase 4 : Injection de l'Intelligence",
+      "title": "Connecter la vraie logique IA à l'API Fastify",
+      "description": "Raccorder le moteur orchestrateur RAG au endpoint backend POST /pedagogy/ask avec validation des schémas d'entrée et sortie.",
+      "assignee": "Pierre-Alexis & Backend",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-04",
+      "completed_at": "2026-12-18",
+      "priority": "Critical",
+      "deliverables": [
+        "backend/src/routes/pedagogy.ts",
+        "ai/src/orchestrator/ask_llm.py"
+      ]
+    },
+    {
+      "id": "TASK-P4-04",
+      "phase": "Phase 4 : Injection de l'Intelligence",
+      "title": "Évaluer le moteur LLM avec le Gold Dataset et corriger",
+      "description": "Rejouer le Gold Dataset avec le modèle LLM actif, mesurer la fidélité aux sources, la clarté d'expression et corriger les dérives éventuelles.",
+      "assignee": "Sonia",
+      "status": "DONE",
+      "kanban_column": "Done",
+      "start_date": "2026-11-27",
+      "due_date": "2026-12-04",
+      "completed_at": "2026-12-18",
+      "priority": "Critical",
+      "deliverables": [
+        "ai/eval/reports/2026-12-llm.md"
+      ]
+    },
+    {
+      "id": "TASK-P5-01",
+      "phase": "Phase 5 : Intégration Finale",
+      "title": "Brancher le chat React sur l'API (avec l'équipe Front)",
+      "description": "Connecter la bulle de dialogue 'Parler à Popy' dans l'interface enfant à l'endpoint /pedagogy/ask en streaming ou requête directe.",
+      "assignee": "Sonia & Équipe Front",
+      "status": "TODO",
+      "kanban_column": "To Do",
+      "start_date": "2026-12-04",
+      "due_date": "2026-12-11",
+      "completed_at": null,
+      "priority": "Critical",
+      "deliverables": [
+        "src/components/chat/ChatContainer.tsx"
+      ]
+    },
+    {
+      "id": "TASK-P5-02",
+      "phase": "Phase 5 : Intégration Finale",
+      "title": "Définir l'export des sources pour affichage UI",
+      "description": "Afficher sous chaque réponse de Popy la pastille 'Source officielle' avec la référence au Bulletin Officiel cliquable par l'élève ou le professeur.",
+      "assignee": "Sonia & Équipe Front",
+      "status": "TODO",
+      "kanban_column": "To Do",
+      "start_date": "2026-12-04",
+      "due_date": "2026-12-11",
+      "completed_at": null,
+      "priority": "High",
+      "deliverables": [
+        "src/components/chat/SourceCitations.tsx"
+      ]
+    },
+    {
+      "id": "TASK-P5-03",
+      "phase": "Phase 5 : Intégration Finale",
+      "title": "Activer l'envoi des événements comportementaux réels",
+      "description": "Brancher l'émission automatique des BehaviorEvents (session_start, activity_success, abandon...) depuis le front vers PostgreSQL.",
+      "assignee": "Pierre-Alexis & Équipe Front",
+      "status": "TODO",
+      "kanban_column": "To Do",
+      "start_date": "2026-12-04",
+      "due_date": "2026-12-11",
+      "completed_at": null,
+      "priority": "High",
+      "deliverables": [
+        "src/services/telemetry.ts"
+      ]
+    },
+    {
+      "id": "TASK-P5-04",
+      "phase": "Phase 5 : Intégration Finale",
+      "title": "Valider le comportement de secours en mode hors-ligne",
+      "description": "Vérifier que si la connexion réseau est coupée, l'application bascule sur un message clair et les exercices locaux sans planter.",
+      "assignee": "Sonia & Pierre-Alexis",
+      "status": "TODO",
+      "kanban_column": "To Do",
+      "start_date": "2026-12-04",
+      "due_date": "2026-12-11",
+      "completed_at": null,
+      "priority": "Medium",
+      "deliverables": [
+        "src/services/offlineFallback.ts"
+      ]
+    }
+  ]
+}
+
