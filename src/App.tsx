@@ -104,7 +104,7 @@ function RoleSwitcher({
   )
 }
 
-const navByRole: Record<Role, { label: string icon: IconType }[]> = {
+const navByRole: Record<Role, { label: string; icon: IconType }[]> = {
   Enfant: [
     { label: "Mon espace", icon: Home },
     { label: "Mon bureau", icon: NotebookPen },

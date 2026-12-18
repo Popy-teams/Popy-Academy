@@ -18,6 +18,7 @@ import {
   Clock3,
   Code2,
   Compass,
+  Download,
   Dumbbell,
   Eye,
   FileText,
@@ -76,6 +77,8 @@ import {
 } from "../lib/spaced-repetition"
 import FileExplorer from "../components/FileExplorer"
 import WorkspaceCanvas from "../components/WorkspaceCanvas"
+import SourceCitations from "../components/chat/SourceCitations"
+import { askPedagogy, type PedagogySource } from "../lib/api-client"
 
 function PopyMascot({ small = false }: { small?: boolean }) {
   return (
@@ -894,7 +897,21 @@ function ChildSectionPage({ title }: { title: string }) {
   const [circuit, setCircuit] = useState<string[]>(["Pile"])
   const [chatInput, setChatInput] = useState("")
   const [isListening, setIsListening] = useState(false)
-  const [messages, setMessages] = useState([
+  const [isChatLoading, setIsChatLoading] = useState(false)
+  const [chatSessionId] = useState(() =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `session-${Date.now()}`,
+  )
+  const [messages, setMessages] = useState<
+    Array<{
+      from: "popy" | "child"
+      text: string
+      grounded?: boolean
+      sources?: PedagogySource[]
+      isFallback?: boolean
+    }>
+  >([
     {
       from: "popy",
       text: "Bonjour Léo. Je peux t’expliquer une leçon, t’aider sans donner la réponse ou simplement t’écouter.",
@@ -1857,24 +1874,104 @@ function ChildSectionPage({ title }: { title: string }) {
     )
   }
 
-  const sendChatMessage = (text = chatInput) => {
-    const cleanText = text.trim()
-    if (!cleanText) return
+  const buildOfflineFallbackAnswer = (cleanText: string) => {
     const lower = cleanText.toLowerCase()
-    const response = lower.includes("fraction")
-      ? "Une fraction représente une ou plusieurs parts d’un tout. Imagine une pizza coupée en quatre : une part correspond à un quart."
-      : lower.includes("aide")
-        ? "Bien sûr. Dis-moi ce que tu as déjà compris, puis nous chercherons seulement la prochaine petite étape."
-        : lower.includes("quiz")
-          ? "Petit quiz : si tu partages 8 billes entre 2 enfants, combien chacun reçoit-il ?"
-          : "J’ai bien reçu ta question. Je vais utiliser des mots simples et avancer une étape à la fois avec toi."
-    setMessages((current) => [
-      ...current,
-      { from: "child", text: cleanText },
-      { from: "popy", text: response },
-    ])
+    if (lower.includes("fraction")) {
+      return "Je suis temporairement hors-ligne, mais rappel rapide : une fraction représente des parts égales d’un tout (ex. 3 parts sur 8 = 3/8). Tu peux aussi ouvrir tes exercices locaux !"
+    }
+    if (lower.includes("aide") || lower.includes("devoir")) {
+      return "Je suis temporairement hors-ligne : relis bien la consigne étape par étape et commence par ce que tu connais déjà. Dès que la connexion revient, je t’aide en direct !"
+    }
+    return "Je suis momentanément hors-ligne et je n’arrive pas à joindre mon serveur. Pas de souci : tes exercices et cartes de révision locaux restent disponibles !"
+  }
+
+  const sendChatMessage = async (text = chatInput) => {
+    const cleanText = text.trim()
+    if (!cleanText || isChatLoading) return
+
+    const historyPayload = messages
+      .slice(-24)
+      .map((m) => ({
+        role: (m.from === "child" ? "user" : "assistant") as "user" | "assistant",
+        content: m.text,
+      }))
+
+    setMessages((current) => [...current, { from: "child", text: cleanText }])
     setChatInput("")
-    setStars((current) => current + 2)
+    setIsChatLoading(true)
+
+    try {
+      const answer = await askPedagogy({
+        session_id: chatSessionId,
+        message: cleanText,
+        level: "CM1",
+        history: historyPayload,
+        learning_context: {
+          level: "CM1",
+          effective_adaptation_tags: ["exemple_visuel"],
+        },
+        device: "web",
+      })
+      setMessages((current) => [
+        ...current,
+        {
+          from: "popy",
+          text: answer.answer_text,
+          grounded: answer.grounded,
+          sources: answer.sources,
+        },
+      ])
+      setStars((current) => current + 2)
+    } catch {
+      setMessages((current) => [
+        ...current,
+        {
+          from: "popy",
+          text: buildOfflineFallbackAnswer(cleanText),
+          grounded: false,
+          isFallback: true,
+        },
+      ])
+    } finally {
+      setIsChatLoading(false)
+    }
+  }
+
+  const exportChatTranscript = () => {
+    const lines = [
+      `=== Conversation Popy Academy (${new Date().toLocaleString("fr-FR")}) ===`,
+      `Session ID : ${chatSessionId}`,
+      "",
+    ]
+    for (const msg of messages) {
+      const speaker = msg.from === "child" ? "👦 Enfant" : "🤖 Popy"
+      lines.push(`${speaker} :`)
+      lines.push(msg.text)
+      if (msg.grounded && msg.sources && msg.sources.length > 0) {
+        lines.push(
+          `[Sources officielles : ${msg.sources.map((s) => `${s.chunk_id} (${s.source_ref})`).join(", ")}]`,
+        )
+      }
+      if (msg.isFallback) {
+        lines.push("[Mode hors-ligne]")
+      }
+      lines.push("")
+    }
+    const content = lines.join("\n")
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    const stamp = new Date().toISOString().slice(0, 16).replace("T", "_").replace(":", "-")
+    link.href = url
+    link.download = `popy-conversation-${stamp}.txt`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(content).catch(() => {})
+    }
+    notify("Conversation exportée (.txt) !")
   }
 
   const renderChat = () => (
@@ -1895,14 +1992,25 @@ function ChildSectionPage({ title }: { title: string }) {
               </p>
             </div>
           </div>
-          <button
-            onClick={() =>
-              notify("Popy relit le dernier message à voix haute.")
-            }
-            className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-500"
-          >
-            <Volume2 size={19} />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={exportChatTranscript}
+              title="Exporter toute la conversation"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-100 px-3 text-xs font-black text-slate-600 transition hover:bg-slate-200"
+            >
+              <Download size={16} />
+              <span className="hidden sm:inline">Exporter</span>
+            </button>
+            <button
+              onClick={() =>
+                notify("Popy relit le dernier message à voix haute.")
+              }
+              className="grid size-10 place-items-center rounded-xl bg-slate-100 text-slate-500"
+            >
+              <Volume2 size={19} />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 p-4 md:p-6">
@@ -1920,10 +2028,23 @@ function ChildSectionPage({ title }: { title: string }) {
                     : "rounded-bl-md border border-slate-200 bg-white text-slate-700 shadow-sm"
                 }`}
               >
-                {message.text}
+                <p className="whitespace-pre-line">{message.text}</p>
+                {message.from === "popy" && (
+                  <SourceCitations
+                    sources={message.sources}
+                    grounded={message.grounded}
+                  />
+                )}
               </div>
             </div>
           ))}
+          {isChatLoading && (
+            <div className="flex justify-start">
+              <div className="rounded-2xl rounded-bl-md border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-500 shadow-sm">
+                Popy réfléchit…
+              </div>
+            </div>
+          )}
           {isListening && (
             <div className="flex items-center gap-3 rounded-2xl bg-rose-50 p-4 text-sm font-black text-rose-700">
               <span className="relative flex size-3">

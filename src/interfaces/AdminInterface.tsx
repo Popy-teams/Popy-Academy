@@ -26,7 +26,7 @@ const sectionConfig: Record<string, {
   eyebrow: string
   description: string
   action: string
-  rows: Array<{ title: string detail: string status: string }>
+  rows: Array<{ title: string; detail: string; status: string }>
 }> = {
   Établissements: {
     eyebrow: "Organisation",

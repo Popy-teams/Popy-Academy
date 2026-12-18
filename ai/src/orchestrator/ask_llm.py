@@ -220,6 +220,8 @@ class PedagogicalOrchestratorLLM:
                 "et le nombre du haut indique combien de parts sont prises. "
                 "D'après ton énoncé, quel nombre représente le total de parts et ira en bas ?"
             )
+        elif is_homework_flow:
+            answer_text = self._enforce_single_question(answer_text)
         if is_homework_flow and on_token is not None:
             on_token(answer_text)
 
@@ -344,6 +346,17 @@ class PedagogicalOrchestratorLLM:
         homework_terms = ["devoir", "exercice", "fraction", "numérateur", "numerateur", "dénominateur", "denominateur", "pizza", "part"]
         return any(s in norm for s in curiosity_starters) and not any(t in norm for t in homework_terms)
 
+    def _enforce_single_question(self, text: str) -> str:
+        """En mode devoirs, garde au maximum une seule question simple pour ne pas perdre l'enfant."""
+        if text.count("?") <= 1:
+            return text
+        # On découpe par phrases et on garde les phrases non-interrogatives + la dernière question.
+        parts = re.split(r"(?<=[.!?])\s+", text.strip())
+        non_questions = [p for p in parts if not p.endswith("?")]
+        questions = [p for p in parts if p.endswith("?")]
+        kept = non_questions[:2] + ([questions[-1]] if questions else [])
+        return " ".join(kept).strip() or text
+
     def _active_homework_history(self, history: List[Dict[str, str]]) -> List[Dict[str, str]]:
         """Isole l'historique depuis la fin du dernier devoir validé (multi-devoirs)."""
         closure_markers = [
@@ -391,12 +404,23 @@ class PedagogicalOrchestratorLLM:
         return count
 
     def _is_homework_context(self, message: str, history: List[Dict[str, str]]) -> bool:
-        """Détecte si la conversation porte sur les devoirs personnels de l'enfant."""
+        """Détecte si la conversation porte sur les devoirs ou un énoncé collé par l'enfant."""
         recent_user_msgs = [
             m.get("content", "") for m in history if m.get("role") == "user"
         ]
-        combined = " ".join(recent_user_msgs + [message]).lower()
-        return any(kw in combined for kw in ["devoir", "devoirs", "énoncé", "enonce", "bloqué", "bloque"])
+        all_user_msgs = recent_user_msgs + [message]
+        combined = " ".join(all_user_msgs).lower()
+        if any(kw in combined for kw in ["devoir", "devoirs", "énoncé", "enonce", "bloqué", "bloque"]):
+            return True
+
+        # Détection automatique d'un énoncé collé directement sans dire le mot "devoir"
+        statement_markers = ["quelle fraction", "combien", "calcule", "parts égales", "en mange", "il reste"]
+        for txt in all_user_msgs:
+            nums = re.findall(r"\b\d+\b", txt)
+            low = txt.lower()
+            if len(nums) >= 2 and any(m in low for m in statement_markers):
+                return True
+        return False
 
     def _build_user_prompt(
         self,
@@ -420,6 +444,10 @@ class PedagogicalOrchestratorLLM:
                 for m in active_hw[-8:]
             ) or any(ch.isdigit() for ch in message)
             student_proposed_fraction = bool(re.search(r"\d+\s*/\s*\d+", message))
+            is_concept_question = any(
+                kw in message.lower()
+                for kw in ["c'est quoi", "cest quoi", "qu'est-ce qu", "quest-ce qu", "ça veut dire quoi", "ca veut dire quoi"]
+            )
             struggle_level = self._count_homework_struggles(message, active_hw)
 
             if student_proposed_fraction:
@@ -429,6 +457,15 @@ class PedagogicalOrchestratorLLM:
                     "si elle est juste, FÉLICITE-LE chaleureusement, dis-lui qu'il a réussi l'exercice, "
                     "et demande s'il a un autre devoir à faire maintenant (prochain devoir). "
                     "Si elle est fausse, dis-lui gentiment que ce n'est pas tout à fait ça et pose une question d'aide."
+                )
+            elif is_concept_question:
+                sections.append(
+                    "[CONTEXTE_DEVOIRS - QUESTION DE COURS]\n"
+                    "L'élève pose une question de définition/cours pendant son devoir. "
+                    "RÈGLES : 1) RÉPONDS D'ABORD simplement à sa question à partir des [SOURCES_OFFICIELLES] "
+                    "(explique avec des mots d'enfant de 8-10 ans). "
+                    "2) N'utilise PAS les nombres de son devoir comme exemple (utilise par exemple 1/2 ou 1/4). "
+                    "3) Termine par UNE seule question courte pour revenir à son devoir."
                 )
             elif has_statement_in_history:
                 if struggle_level >= 4:
@@ -458,9 +495,10 @@ class PedagogicalOrchestratorLLM:
                     sections.append(
                         "[CONTEXTE_DEVOIRS - PALIER 1]\nL'énoncé ci-dessus est un DEVOIR de l'élève. "
                         "RÈGLES ABSOLUES : 1) NE RÉPONDS PAS à la question de l'énoncé et N'ÉCRIS JAMAIS la réponse finale (ex: A/B). "
-                        "2) Ne répète PAS l'énoncé. 3) Si l'élève donne une mauvaise réponse, dis-lui gentiment que ce n'est pas tout à fait ça "
-                        "(sans dire 'Très bien'), encourage-le, et repose la question d'une façon différente. "
-                        "4) Pose uniquement UNE petite question guidée à la fois."
+                        "2) Reste fidèle à ce que demande l'énoncé (si c'est une fraction, guide sur le total de parts en bas et les parts prises en haut, "
+                        "ne transforme pas l'exercice en soustraction 'combien il en reste' et n'invente pas de boîte de bonbons). "
+                        "3) Si l'élève a déjà trouvé le nombre du haut et le nombre du bas, demande-lui simplement comment écrire la fraction finale. "
+                        "4) Ne répète PAS l'énoncé et pose STRICTEMENT UNE SEULE question (un seul '?') dans tout ton message."
                     )
             else:
                 sections.append(
@@ -469,9 +507,11 @@ class PedagogicalOrchestratorLLM:
                 )
         elif not official_hits and history:
             # Si on est au tour 2+ d'une discussion amicale et que le sujet des devoirs
-            # n'a pas encore été abordé, on invite Popy à le demander une seule fois.
+            # n'a pas encore été abordé, on invite Popy à le demander une seule fois
+            # (mais jamais si l'enfant répond par un chiffre ou est déjà dans un exercice).
             all_text = " ".join(m.get("content", "") for m in history).lower()
-            if "devoir" not in all_text:
+            is_short_numeric_reply = bool(re.fullmatch(r"\d+([.,/]\d+)?", message.strip()))
+            if "devoir" not in all_text and not is_short_numeric_reply:
                 sections.append(
                     "[OBJECTIF_CONVERSATION]\nRéponds gentiment à ce que l'enfant vient de dire, "
                     "puis termine par UNE seule question simple pour lui demander s'il a des devoirs aujourd'hui."

@@ -8,7 +8,7 @@ const workspaceContent: Record<string, {
   eyebrow: string
   description: string
   action: string
-  items: { title: string detail: string tag: string }[]
+  items: { title: string; detail: string; tag: string }[]
 }> = {
   "Mes missions": {
     eyebrow: "Programme personnalisé",
@@ -426,7 +426,7 @@ const workspaceContent: Record<string, {
   },
 }
 
-function FeatureWorkspace({ title, role }: { title: string role: Role }) {
+function FeatureWorkspace({ title, role }: { title: string; role: Role }) {
   const content = workspaceContent[title]
   const [items, setItems] = useState(
     content.items.map((item, index) => ({ ...item, id: index, done: false })),

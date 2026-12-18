@@ -32,8 +32,9 @@ type FigmaSiteConfiguration = {
 }
 
 const siteConfigPath = path.resolve(__dirname, './.figma/make/site.json')
-const siteConfiguration: FigmaSiteConfiguration = fs.existsSync(siteConfigPath)
-  ? (JSON.parse(fs.readFileSync(siteConfigPath, 'utf8')) as FigmaSiteConfiguration)
+const siteConfiguration: FigmaSiteConfiguration =
+  fs.existsSync(siteConfigPath) && fs.statSync(siteConfigPath).isFile()
+    ? (JSON.parse(fs.readFileSync(siteConfigPath, 'utf8')) as FigmaSiteConfiguration)
   : {
       description:
         'Designed for primary school children, this app supports diverse learning needs with tailored educational resources and progress tracking for parents and teachers.',

@@ -165,3 +165,51 @@ export async function updateSubscription(input: {
 export function rememberSession(session: AuthSession) {
   storeAuth(session)
 }
+
+export type PedagogySource = {
+  chunk_id: string
+  source_ref: string
+  score?: number
+}
+
+export type PedagogyHistoryItem = {
+  role: "user" | "assistant"
+  content: string
+}
+
+export type GroundedAnswer = {
+  answer_text: string
+  grounded: boolean
+  intent: string
+  sources: PedagogySource[]
+  content_ids: string[]
+  safety: {
+    refused: boolean
+    reason: string | null
+  }
+  model: {
+    llm: string
+    prompt_version: string
+  }
+}
+
+export type PedagogyQueryInput = {
+  session_id?: string
+  message: string
+  intent?: "programme" | "exercice" | "aide" | "remediation" | "bilan" | "chitchat" | "autre"
+  level?: "CP" | "CE1" | "CE2" | "CM1" | "CM2"
+  subject?: "Mathématiques" | "Français" | "Sciences" | "Histoire-Géo" | "Autre"
+  history?: PedagogyHistoryItem[]
+  learning_context?: {
+    level?: "CP" | "CE1" | "CE2" | "CM1" | "CM2"
+    effective_adaptation_tags?: string[]
+  }
+  device?: "web" | "robot"
+}
+
+export async function askPedagogy(input: PedagogyQueryInput) {
+  return apiFetch<GroundedAnswer>("/pedagogy/ask", {
+    method: "POST",
+    body: JSON.stringify(input),
+  })
+}

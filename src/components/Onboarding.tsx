@@ -17,7 +17,7 @@ type AppRole = "Enfant" | "Parent" | "Enseignant" | "AESH" | "Admin"
 export default function Onboarding({
   onComplete,
 }: {
-  onComplete: (profile: { role: AppRole level: string needs: string[] }) => void
+  onComplete: (profile: { role: AppRole; level: string; needs: string[] }) => void
 }) {
   const [step, setStep] = useState(0)
   const [role, setRole] = useState<AppRole>("Enfant")
