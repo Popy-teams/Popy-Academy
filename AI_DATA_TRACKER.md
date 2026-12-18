@@ -13,7 +13,7 @@
 | **Phase 2** | Ven 13 nov. – Ven 20 nov. | Matière première & Infra | **[x] Livré** |
 | **Phase 3** | Ven 20 nov. – Ven 27 nov. | Moteur de recherche « à vide » (Stub) | **[x] Livré** |
 | **Phase 4** | Ven 27 nov. – Ven 4 déc. | Injection de l'Intelligence (LLM) | **[x] Livré** |
-| **Phase 5** | Ven 4 déc. – Ven 11 déc. | Intégration Finale (Chat & Events) | [ ] À venir |
+| **Phase 5** | Ven 4 déc. – Ven 11 déc. | Intégration Finale (Chat & Events) | **[x] Livré** |
 
 ---
 
@@ -66,9 +66,9 @@
 
 ---
 
-## Prochaine étape : Phase 5 (Semaine 5 : 4 déc. – 11 déc.)
-- [ ] Brancher le chat React sur l'API `POST /pedagogy/ask` (`src/components/chat/ChatContainer.tsx`).
-- [ ] Afficher les pastilles « Source officielle » cliquables (`src/components/chat/SourceCitations.tsx`).
-- [ ] Activer l'envoi des événements comportementaux réels (`BehaviorEvents`).
-- [ ] Valider le comportement de secours en mode hors-ligne.
+## Phase 5 : Intégration Finale (Semaine 5 : 4 déc. – 11 déc.)
+- [x] **Chat React branché sur `POST /pedagogy/ask`** : [src/lib/api-client.ts](src/lib/api-client.ts) + [src/interfaces/ChildInterface.tsx](src/interfaces/ChildInterface.tsx) (historique, auto-scroll, export `.txt`).
+- [x] **Citations officielles UI** : [src/components/chat/SourceCitations.tsx](src/components/chat/SourceCitations.tsx) (pastille « Source officielle » cliquable avec `source_ref` et `chunk_id`).
+- [x] **Télémétrie `BehaviorEvents` réels** : [src/services/telemetry.ts](src/services/telemetry.ts) + endpoints `POST /pedagogy/events` et `GET /pedagogy/events` dans [backend/src/routes/pedagogy.ts](backend/src/routes/pedagogy.ts).
+- [x] **Comportement de secours hors-ligne** : fallback local dans `ChildInterface.tsx` + mise en file locale des événements (`local_buffer`) et resynchronisation automatique.
 

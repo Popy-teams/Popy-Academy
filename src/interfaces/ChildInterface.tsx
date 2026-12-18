@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   Accessibility,
   Atom,
@@ -79,6 +79,7 @@ import FileExplorer from "../components/FileExplorer"
 import WorkspaceCanvas from "../components/WorkspaceCanvas"
 import SourceCitations from "../components/chat/SourceCitations"
 import { askPedagogy, type PedagogySource } from "../lib/api-client"
+import { trackBehaviorEvent } from "../services/telemetry"
 
 function PopyMascot({ small = false }: { small?: boolean }) {
   return (
@@ -898,6 +899,7 @@ function ChildSectionPage({ title }: { title: string }) {
   const [chatInput, setChatInput] = useState("")
   const [isListening, setIsListening] = useState(false)
   const [isChatLoading, setIsChatLoading] = useState(false)
+  const chatContainerRef = useRef<HTMLDivElement | null>(null)
   const [chatSessionId] = useState(() =>
     typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
       ? crypto.randomUUID()
@@ -917,6 +919,21 @@ function ChildSectionPage({ title }: { title: string }) {
       text: "Bonjour Léo. Je peux t’expliquer une leçon, t’aider sans donner la réponse ou simplement t’écouter.",
     },
   ])
+
+  useEffect(() => {
+    void trackBehaviorEvent({
+      sessionId: chatSessionId,
+      type: "session_start",
+      payload: { level: "CM1", channel: "web" },
+    })
+  }, [chatSessionId])
+
+  useEffect(() => {
+    const el = chatContainerRef.current
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })
+    }
+  }, [messages, isChatLoading])
   const [creativeMode, setCreativeMode] = useState("Conte")
   const [storyTopic, setStoryTopic] = useState("")
   const [melody, setMelody] = useState<string[]>([])
@@ -1922,6 +1939,17 @@ function ChildSectionPage({ title }: { title: string }) {
         },
       ])
       setStars((current) => current + 2)
+      void trackBehaviorEvent({
+        sessionId: chatSessionId,
+        type: answer.safety?.refused ? "rag_refusal" : "chat_interaction",
+        payload: {
+          intent: answer.intent,
+          grounded: answer.grounded,
+          sources_count: answer.sources?.length ?? 0,
+          llm: answer.model?.llm ?? "unknown",
+          refusal_reason: answer.safety?.reason ?? null,
+        },
+      })
     } catch {
       setMessages((current) => [
         ...current,
@@ -1932,6 +1960,11 @@ function ChildSectionPage({ title }: { title: string }) {
           isFallback: true,
         },
       ])
+      void trackBehaviorEvent({
+        sessionId: chatSessionId,
+        type: "chat_interaction",
+        payload: { offline_fallback: true },
+      })
     } finally {
       setIsChatLoading(false)
     }
@@ -1976,7 +2009,7 @@ function ChildSectionPage({ title }: { title: string }) {
 
   const renderChat = () => (
     <div className="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-      <section className="flex min-h-[560px] flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
+      <section className="flex h-[640px] max-h-[75vh] flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 p-4">
           <div className="flex items-center gap-3">
             <div className="grid size-11 place-items-center rounded-2xl bg-indigo-100 text-indigo-700">
@@ -2013,7 +2046,10 @@ function ChildSectionPage({ title }: { title: string }) {
           </div>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 p-4 md:p-6">
+        <div
+          ref={chatContainerRef}
+          className="flex-1 space-y-4 overflow-y-auto bg-slate-50/60 p-4 md:p-6"
+        >
           {messages.map((message, index) => (
             <div
               key={`${message.from}-${index}`}

@@ -287,14 +287,15 @@
       "title": "Brancher le chat React sur l'API (avec l'équipe Front)",
       "description": "Connecter la bulle de dialogue 'Parler à Popy' dans l'interface enfant à l'endpoint /pedagogy/ask en streaming ou requête directe.",
       "assignee": "Sonia & Équipe Front",
-      "status": "TODO",
-      "kanban_column": "To Do",
+      "status": "DONE",
+      "kanban_column": "Done",
       "start_date": "2026-12-04",
       "due_date": "2026-12-11",
-      "completed_at": null,
+      "completed_at": "2026-12-18",
       "priority": "Critical",
       "deliverables": [
-        "src/components/chat/ChatContainer.tsx"
+        "src/interfaces/ChildInterface.tsx",
+        "src/lib/api-client.ts"
       ]
     },
     {
@@ -303,11 +304,11 @@
       "title": "Définir l'export des sources pour affichage UI",
       "description": "Afficher sous chaque réponse de Popy la pastille 'Source officielle' avec la référence au Bulletin Officiel cliquable par l'élève ou le professeur.",
       "assignee": "Sonia & Équipe Front",
-      "status": "TODO",
-      "kanban_column": "To Do",
+      "status": "DONE",
+      "kanban_column": "Done",
       "start_date": "2026-12-04",
       "due_date": "2026-12-11",
-      "completed_at": null,
+      "completed_at": "2026-12-18",
       "priority": "High",
       "deliverables": [
         "src/components/chat/SourceCitations.tsx"
@@ -319,14 +320,15 @@
       "title": "Activer l'envoi des événements comportementaux réels",
       "description": "Brancher l'émission automatique des BehaviorEvents (session_start, activity_success, abandon...) depuis le front vers PostgreSQL.",
       "assignee": "Pierre-Alexis & Équipe Front",
-      "status": "TODO",
-      "kanban_column": "To Do",
+      "status": "DONE",
+      "kanban_column": "Done",
       "start_date": "2026-12-04",
       "due_date": "2026-12-11",
-      "completed_at": null,
+      "completed_at": "2026-12-18",
       "priority": "High",
       "deliverables": [
-        "src/services/telemetry.ts"
+        "src/services/telemetry.ts",
+        "backend/src/routes/pedagogy.ts"
       ]
     },
     {
@@ -335,14 +337,15 @@
       "title": "Valider le comportement de secours en mode hors-ligne",
       "description": "Vérifier que si la connexion réseau est coupée, l'application bascule sur un message clair et les exercices locaux sans planter.",
       "assignee": "Sonia & Pierre-Alexis",
-      "status": "TODO",
-      "kanban_column": "To Do",
+      "status": "DONE",
+      "kanban_column": "Done",
       "start_date": "2026-12-04",
       "due_date": "2026-12-11",
-      "completed_at": null,
+      "completed_at": "2026-12-18",
       "priority": "Medium",
       "deliverables": [
-        "src/services/offlineFallback.ts"
+        "src/interfaces/ChildInterface.tsx",
+        "src/services/telemetry.ts"
       ]
     }
   ]
