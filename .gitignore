@@ -38,3 +38,11 @@ Thumbs.db
 
 # Local screenshots (not project assets)
 /popilot-*.png
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Lockfile npm (le projet utilise pnpm)
+package-lock.json
